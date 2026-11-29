@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday Anya 🎂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#4a2545;--pink:#ff8fb1;--pinkd:#e0678f;--lav:#b9a3f0;--lavd:#8f78d4;--mint:#bfebd9;--card:#fff8fb}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;font-family:"Quicksand",system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#ffd9e6,#e4d6fb 55%,#d6ecfb);background-attachment:fixed;display:flex;align-items:center;justify-content:center;padding:24px;overflow-x:hidden}
+h1,h2,button{font-family:"Fredoka","Quicksand",system-ui,sans-serif}
+#floaty{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#floaty span{position:absolute;bottom:-40px;opacity:.5;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-110vh) rotate(25deg)}}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:8}
+.spark{position:fixed;z-index:9;pointer-events:none;font-size:16px;animation:spark .8s forwards}
+@keyframes spark{to{opacity:0;transform:translateY(-26px) scale(.4)}}
+.stage{position:relative;z-index:2;width:100%;max-width:460px;text-align:center}
+.hidden{display:none!important}
+h1{font-size:clamp(2.2rem,10vw,3.3rem);line-height:1.1;font-weight:600}
+h2{font-size:1.6rem;font-weight:600}
+.sub{margin:12px 0 26px;font-size:1.1rem}
+button{border:0;border-radius:999px;background:var(--pink);color:#fff;font-size:1.1rem;font-weight:600;padding:13px 28px;cursor:pointer;box-shadow:0 6px 0 var(--pinkd);transition:transform .12s,box-shadow .12s}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--pinkd)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button.alt{background:var(--lav);box-shadow:0 6px 0 var(--lavd)}
+.gift{font-size:5rem;display:block;margin-bottom:8px;animation:wob 2s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+#mute{position:fixed;top:14px;right:14px;z-index:9;padding:8px 14px;font-size:1.2rem;background:var(--mint);color:var(--ink);box-shadow:0 4px 0 #8fcdb5}
+/* cake */
+.cake{width:min(300px,80vw);margin:6px auto 4px;display:block}
+.candle{cursor:pointer}
+.flame{transform-origin:center bottom;transform-box:fill-box;animation:flick .35s ease-in-out infinite alternate;transition:opacity .4s}
+@keyframes flick{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.88,1.12) rotate(3deg)}}
+.candle.out .flame{opacity:0;animation:none}
+.smoke{opacity:0}
+.candle.out .smoke{animation:smoke 1.2s forwards}
+@keyframes smoke{0%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(-22px)}}
+.hint{margin:10px 0 18px;font-size:1.05rem;min-height:1.6em}
+/* message card */
+.card{background:var(--card);border:3px solid var(--lav);border-radius:28px;padding:28px 22px;box-shadow:0 10px 30px rgba(120,70,140,.18);min-height:250px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}
+.card p{font-size:1.15rem;line-height:1.65;text-align:left}
+.dots{display:flex;gap:8px;justify-content:center;margin:18px 0}
+.dots i{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--lav);transition:background .3s}
+.dots i.on{background:var(--pink);border-color:var(--pink)}
+/* balloons */
+.sky{position:relative;height:310px;margin:6px 0}
+.balloon{position:absolute;width:62px;height:76px;padding:0;border-radius:50% 50% 46% 46%;box-shadow:inset -8px -8px 0 rgba(0,0,0,.08);animation:bob 3s ease-in-out infinite;transition:none}
+.balloon::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:46px;background:rgba(74,37,69,.35)}
+.balloon:active{transform:scale(.92)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.pop{font-size:1.15rem;min-height:3.6em;margin-bottom:10px;padding:0 6px}
+.fin{background:var(--card);border:3px solid var(--lav);border-radius:28px;padding:24px 20px;box-shadow:0 10px 30px rgba(120,70,140,.18)}
+.fin h2{margin-bottom:10px}
+.fin p{line-height:1.6;margin-bottom:14px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.gift,.balloon,.flame,#floaty span{animation:none}}
+</style>
+</head>
+<body>
+<div id="floaty" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<button id="mute" class="hidden" aria-label="Toggle music">🔊</button>
+<audio id="bgm" loop preload="auto" src="music.mp3"></audio>
+
+<main class="stage" id="intro">
+  <span class="gift" aria-hidden="true">🎁</span>
+  <h1>Happy Birthday, Anya!</h1>
+  <p class="sub">Someone made a little something just for you.</p>
+  <button id="open">Open your surprise</button>
+</main>
+
+<main class="stage hidden" id="cakeStage">
+  <h2>Make a wish, Anya 🌸</h2>
+  <svg class="cake" viewBox="0 0 240 230" role="img" aria-label="Birthday cake with three candles">
+    <ellipse cx="120" cy="214" rx="108" ry="12" fill="#e4d6fb"/>
+    <rect x="30" y="140" width="180" height="70" rx="18" fill="#ffb3cb"/>
+    <rect x="30" y="140" width="180" height="16" rx="8" fill="#fff"/>
+    <rect x="62" y="88" width="116" height="56" rx="16" fill="#d9c9fb"/>
+    <path d="M62 100q0 12 12 12t12-12 12 12 12-12 12 12 12-12 12 12 12-12 12 12 12-12v-8H62z" fill="#fff"/>
+    <circle cx="70" cy="176" r="6" fill="#fff"/><circle cx="120" cy="184" r="6" fill="#bfebd9"/><circle cx="170" cy="176" r="6" fill="#fff"/>
+    <g class="candle" tabindex="0" role="button" aria-label="Candle 1"><rect x="82" y="52" width="10" height="38" rx="3" fill="#ff8fb1"/><ellipse class="flame" cx="87" cy="42" rx="7" ry="11" fill="#ffc94d"/><circle class="smoke" cx="87" cy="36" r="6" fill="#999"/></g>
+    <g class="candle" tabindex="0" role="button" aria-label="Candle 2"><rect x="115" y="46" width="10" height="44" rx="3" fill="#b9a3f0"/><ellipse class="flame" cx="120" cy="36" rx="7" ry="11" fill="#ffc94d"/><circle class="smoke" cx="120" cy="30" r="6" fill="#999"/></g>
+    <g class="candle" tabindex="0" role="button" aria-label="Candle 3"><rect x="148" y="52" width="10" height="38" rx="3" fill="#7fd1b0"/><ellipse class="flame" cx="153" cy="42" rx="7" ry="11" fill="#ffc94d"/><circle class="smoke" cx="153" cy="36" r="6" fill="#999"/></g>
+  </svg>
+  <p class="hint" id="hint" aria-live="polite">Tap the candles to blow them out</p>
+  <button id="toMsg" class="hidden">Read my message</button>
+</main>
+
+<main class="stage hidden" id="msgStage">
+  <div class="card" id="card" aria-live="polite"><p id="txt"></p></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <button id="next">Next</button>
+</main>
+
+<main class="stage hidden" id="balStage">
+  <h2>Pop the balloons 🎈</h2>
+  <div class="sky" id="sky"></div>
+  <p class="pop" id="pop" aria-live="polite">Each one has a little secret.</p>
+  <div class="fin hidden" id="fin">
+    <h2>Happy Birthday, Sasti Chudail! 💗</h2>
+    <p>Love you, bhena.<br>– Tera bhai</p>
+    <div class="row"><button id="more">More confetti 🎊</button><button id="replay" class="alt">Replay</button></div>
+  </div>
+</main>
+
+<script>
+(function(){
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function(id){return document.getElementById(id)};
+  var stages = document.querySelectorAll(".stage");
+  function go(id){stages.forEach(function(s){s.classList.toggle("hidden",s.id!==id)});window.scrollTo(0,0)}
+
+  /* floating background */
+  var f=$("floaty"), em=["💗","🌸","✨","🎈","💜"];
+  if(!reduce){for(var i=0;i<14;i++){var s=document.createElement("span");s.textContent=em[i%5];
+    s.style.left=Math.random()*100+"%";s.style.fontSize=(16+Math.random()*18)+"px";
+    s.style.animationDuration=(10+Math.random()*12)+"s";s.style.animationDelay=(-Math.random()*20)+"s";f.appendChild(s)}}
+
+  /* sparkle trail */
+  var lastSp=0;
+  addEventListener("pointermove",function(e){
+    var t=Date.now();if(reduce||t-lastSp<70)return;lastSp=t;
+    var sp=document.createElement("span");sp.className="spark";sp.textContent="✨";
+    sp.style.left=e.clientX+"px";sp.style.top=e.clientY+"px";document.body.appendChild(sp);
+    setTimeout(function(){sp.remove()},800);
+  });
+
+  /* confetti */
+  var cv=$("confetti"),cx=cv.getContext("2d"),bits=[],on=false,cols=["#ff8fb1","#b9a3f0","#bfebd9","#ffd166","#ffffff"];
+  function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener("resize",size);
+  function burst(x,y,n){
+    if(reduce)return;
+    for(var i=0;i<n;i++)bits.push({x:x,y:y,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:4+Math.random()*5,
+      c:cols[i%5],a:Math.random()*6,va:(Math.random()-.5)*.3,life:1});
+    if(!on){on=true;requestAnimationFrame(tick)}
+  }
+  function tick(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    bits=bits.filter(function(b){return b.life>0&&b.y<cv.height+20});
+    bits.forEach(function(b){b.x+=b.vx;b.y+=b.vy;b.vy+=.3;b.vx*=.99;b.a+=b.va;b.life-=.006;
+      cx.save();cx.globalAlpha=Math.max(b.life,0);cx.translate(b.x,b.y);cx.rotate(b.a);
+      cx.fillStyle=b.c;cx.fillRect(-b.r,-b.r/2,b.r*2,b.r);cx.restore()});
+    if(bits.length)requestAnimationFrame(tick);else on=false;
+  }
+  function center(){burst(innerWidth/2,innerHeight*.4,160)}
+
+  /* music: put music.mp3 next to index.html */
+  var bgm=$("bgm"),mute=$("mute");
+  mute.addEventListener("click",function(){
+    if(bgm.paused){bgm.play().catch(function(){});mute.textContent="🔊"}else{bgm.pause();mute.textContent="🔇"}
+  });
+
+  /* 1. intro */
+  $("open").addEventListener("click",function(){
+    go("cakeStage");mute.classList.remove("hidden");
+    var p=bgm.play();if(p&&p.catch)p.catch(function(){mute.textContent="🔇"});
+  });
+
+  /* 2. cake */
+  var candles=document.querySelectorAll(".candle"),left=candles.length;
+  candles.forEach(function(c){
+    function blow(){
+      if(c.classList.contains("out"))return;
+      c.classList.add("out");left--;
+      var r=c.getBoundingClientRect();burst(r.left+r.width/2,r.top,25);
+      if(left===0){setTimeout(function(){center();
+        $("hint").textContent="Wish made! Now tell nobody ✨";$("toMsg").classList.remove("hidden")},500)}
+      else{$("hint").textContent=left+(left===1?" candle":" candles")+" to go"}
+    }
+    c.addEventListener("click",blow);
+    c.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();blow()}});
+  });
+  $("toMsg").addEventListener("click",function(){go("msgStage");show(0)});
+
+  /* 3. message cards */
+  var msgs=[
+    "Happy Birthday Bhenaaaa! 🎉",
+    "Waise to tu ek number ki gadhi, ullu, bekal, behaya aurat hai, par mere liye tu meri best bhena in the whole world hai 🌸🧿",
+    "I am very grateful that I have a sister like you who supported me in my every phase of life.",
+    "Teri wajah se zindagi mein hasi bhi hai aur jhagde bhi, aur sach bolun toh mujhe dono pasand hain.",
+    "Tu jitni bhi badi ho jaaye, mere liye wahi Anya rahegi jisse main sab kuch share kar sakta hoon.",
+    "May god help you to achieve everything you want and always stay happy. Is saal tere saare sapne poore hon, aur tera cake hamesha bada ho 🍰"
+  ];
+  var idx=0,timer=null,typing=false,txt=$("txt"),dots=$("dots");
+  msgs.forEach(function(){dots.appendChild(document.createElement("i"))});
+  function finish(){clearInterval(timer);typing=false;txt.textContent=msgs[idx]}
+  function show(i){
+    idx=i;clearInterval(timer);
+    [].forEach.call(dots.children,function(d,k){d.classList.toggle("on",k<=i)});
+    $("next").textContent=i===msgs.length-1?"Pop some balloons 🎈":"Next";
+    if(reduce){txt.textContent=msgs[i];typing=false;return}
+    var n=0;typing=true;txt.textContent="";
+    timer=setInterval(function(){n++;txt.textContent=msgs[i].slice(0,n);if(n>=msgs[i].length){clearInterval(timer);typing=false}},26);
+  }
+  $("card").addEventListener("click",function(){if(typing)finish()});
+  $("next").addEventListener("click",function(){
+    if(typing){finish();return}
+    if(idx<msgs.length-1){show(idx+1)}else{go("balStage");makeBalloons()}
+  });
+
+  /* 4. balloons */
+  var secrets=[
+    "Tu meri personal therapist bhi hai, bilkul free of cost 😌",
+    "Teri advice kabhi kabhi sahi bhi hoti hai 😜",
+    "Tera mood swing bhi mujhe pyaara lagta hai 🙈",
+    "Tu strong hai, bas yeh kabhi maanti nahi 💪",
+    "Tu mere sabse bharosemand logon mein se ek hai 🧿",
+    "Teri har wish poori ho, Anya ✨"
+  ];
+  var bcol=["#ff8fb1","#b9a3f0","#7fd1b0","#ffc94d","#8ec5ff","#ff9f7a"];
+  var spots=[[6,4],[38,0],[70,6],[18,46],[50,42],[76,50]],popped=0;
+  function makeBalloons(){
+    var sky=$("sky");sky.innerHTML="";popped=0;$("fin").classList.add("hidden");$("pop").textContent="Each one has a little secret.";
+    secrets.forEach(function(msg,k){
+      var b=document.createElement("button");b.className="balloon";b.setAttribute("aria-label","Pop balloon "+(k+1));
+      b.style.background=bcol[k];b.style.left=spots[k][0]+"%";b.style.top=spots[k][1]+"%";b.style.animationDelay=(k*.4)+"s";
+      b.addEventListener("click",function(){
+        var r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,45);
+        b.remove();$("pop").textContent=msg;popped++;
+        if(popped===secrets.length){setTimeout(function(){center();$("fin").classList.remove("hidden")},700)}
+      });
+      sky.appendChild(b);
+    });
+  }
+  $("more").addEventListener("click",center);
+  $("replay").addEventListener("click",function(){
+    left=candles.length;candles.forEach(function(c){c.classList.remove("out")});
+    $("hint").textContent="Tap the candles to blow them out";$("toMsg").classList.add("hidden");go("cakeStage");
+  });
+})();
+</script>
+</body>
+</html>
